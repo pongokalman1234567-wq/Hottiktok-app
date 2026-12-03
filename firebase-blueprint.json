@@ -1,0 +1,872 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account data and terms acceptance metadata (PII isolated).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "rulesAccepted": { "type": "boolean" },
+        "rulesAcceptedAt": { "type": "string", "format": "date-time" },
+        "rulesVersion": { "type": "string", "maxLength": 20 },
+        "isBanned": { "type": "boolean" },
+        "banReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "rulesAccepted", "rulesAcceptedAt", "rulesVersion", "isBanned", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public creator profile without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_.]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "isPrivate": { "type": "boolean" },
+        "points": { "type": "integer" },
+        "rankName": { "type": "string", "maxLength": 40 },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "isBanned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "isPrivate", "points", "rankName", "followersCount", "followingCount", "likesCount", "isBanned", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Trusted administrator membership marker.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "Short vertical Hungarian holiday video post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "maxLength": 40 },
+        "authorDisplayName": { "type": "string", "maxLength": 50 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "tags": { "type": "array" },
+        "videoUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "scenePreset": { "type": "string", "maxLength": 60 },
+        "captionLines": { "type": "array" },
+        "durationSec": { "type": "integer" },
+        "isFeatured": { "type": "boolean" },
+        "isPrivateAuthor": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "hidden", "removed"] },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "favoritesCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "challengeId": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorDisplayName", "title", "category", "videoUrl", "isFeatured", "isPrivateAuthor", "status", "likesCount", "commentsCount", "favoritesCount", "sharesCount", "viewsCount", "createdAt", "updatedAt"]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Comment on a video.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "maxLength": 40 },
+        "authorDisplayName": { "type": "string", "maxLength": 50 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "authorRank": { "type": "string", "maxLength": 40 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "isHidden": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorDisplayName", "text", "isHidden", "createdAt"]
+    },
+    "VideoLike": {
+      "title": "VideoLike",
+      "description": "Like relationship between user and video.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "userId", "createdAt"]
+    },
+    "VideoFavorite": {
+      "title": "VideoFavorite",
+      "description": "Saved favorite relationship between user and video.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "userId", "createdAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Follower relationship between two users.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "followingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "followingId", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Hungarian video category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 160 },
+        "order": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "order", "isActive", "createdAt"]
+    },
+    "Rank": {
+      "title": "Rank",
+      "description": "Community rank tier based on earned points.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "minPoints": { "type": "integer" },
+        "badgeIcon": { "type": "string", "maxLength": 20 },
+        "colorHex": { "type": "string", "maxLength": 20 },
+        "order": { "type": "integer" }
+      },
+      "required": ["name", "minPoints", "order"]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "Christmas video challenge.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "hashtag": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "rewardPoints": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "participantsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "hashtag", "rewardPoints", "isActive", "participantsCount", "createdAt"]
+    },
+    "ChallengeCompletion": {
+      "title": "ChallengeCompletion",
+      "description": "Record of user completing a Christmas challenge.",
+      "type": "object",
+      "properties": {
+        "challengeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "videoId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["challengeId", "userId", "videoId", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User moderation report for videos, comments, or profiles.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["video", "comment", "user", "live_stream", "live_comment"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "videoId": { "type": "string", "maxLength": 128 },
+        "streamId": { "type": "string", "maxLength": 128 },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUsername": { "type": "string", "maxLength": 40 },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "reporterId", "reporterUsername", "reason", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User or system broadcast notification.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 60 },
+        "type": { "type": "string", "enum": ["like", "comment", "follow", "system", "rank", "challenge", "message", "group_invite", "hocoin", "hokozlemeny", "support", "owner_dm", "hoelo"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "announcementId": { "type": "string", "maxLength": 128 },
+        "announcementType": { "type": "string", "enum": ["unnepi_uzenet", "uj_funkcio", "karbantartas", "esemeny", "fontos_tajekoztatas"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "supportTicketId": { "type": "string", "maxLength": 128 },
+        "directThreadId": { "type": "string", "maxLength": 128 },
+        "targetVideoId": { "type": "string", "maxLength": 128 },
+        "streamId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "senderName", "type", "message", "isRead", "createdAt"]
+    },
+    "SiteSetting": {
+      "title": "SiteSetting",
+      "description": "Configurable community rules and announcements.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "updatedBy": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "version", "updatedAt"]
+    },
+    "UserPresence": {
+      "title": "UserPresence",
+      "description": "Real-time online presence status for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "isOnline": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "isOnline", "lastSeenAt"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Group chat room metadata.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "creatorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lastMessageText": { "type": "string", "maxLength": 200 },
+        "lastMessageSender": { "type": "string", "maxLength": 60 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "membersCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "creatorId", "membersCount", "createdAt", "updatedAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Member entry inside a group chat.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "status": { "type": "string", "enum": ["active", "invited"] },
+        "lastReadAt": { "type": "string", "format": "date-time" },
+        "lastReadMessageId": { "type": "string", "maxLength": 128 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "role", "status", "joinedAt"]
+    },
+    "GroupMembership": {
+      "title": "GroupMembership",
+      "description": "User-scoped group conversation card and invite request.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "status": { "type": "string", "enum": ["active", "invited"] },
+        "groupName": { "type": "string", "maxLength": 60 },
+        "groupAvatar": { "type": "string", "maxLength": 500 },
+        "groupDescription": { "type": "string", "maxLength": 240 },
+        "lastMessageText": { "type": "string", "maxLength": 200 },
+        "lastMessageSender": { "type": "string", "maxLength": 60 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadCount": { "type": "integer" },
+        "lastReadAt": { "type": "string", "format": "date-time" },
+        "invitedBy": { "type": "string", "maxLength": 128 },
+        "invitedByName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "userId", "role", "status", "groupName", "unreadCount", "createdAt", "updatedAt"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Message inside a group chat with optional media attachment and reply reference.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUsername": { "type": "string", "maxLength": 40 },
+        "senderDisplayName": { "type": "string", "maxLength": 50 },
+        "senderAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "maxLength": 1000 },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video"] },
+        "replyToId": { "type": "string", "maxLength": 128 },
+        "replyToSender": { "type": "string", "maxLength": 60 },
+        "replyToText": { "type": "string", "maxLength": 200 },
+        "isDeleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderUsername", "senderDisplayName", "text", "mediaType", "isDeleted", "createdAt", "updatedAt"]
+    },
+    "MessageReaction": {
+      "title": "MessageReaction",
+      "description": "Emoji reaction by a group member on a message.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "userId", "username", "emoji", "createdAt"]
+    },
+    "HoCoinSetting": {
+      "title": "HoCoinSetting",
+      "description": "Global HóCoin system toggle and maintenance message.",
+      "type": "object",
+      "properties": {
+        "isEnabled": { "type": "boolean" },
+        "disabledMessage": { "type": "string", "maxLength": 300 },
+        "updatedByEmail": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["isEnabled", "updatedAt"]
+    },
+    "HoCoinPackage": {
+      "title": "HoCoinPackage",
+      "description": "Purchasable HóCoin package managed exclusively by the site owner.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 },
+        "coinsAmount": { "type": "integer" },
+        "bonusCoins": { "type": "integer" },
+        "priceHuf": { "type": "integer" },
+        "badgeText": { "type": "string", "maxLength": 30 },
+        "isActive": { "type": "boolean" },
+        "order": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "coinsAmount", "bonusCoins", "priceHuf", "isActive", "order", "createdAt", "updatedAt"]
+    },
+    "HoCoinWallet": {
+      "title": "HoCoinWallet",
+      "description": "User HóCoin wallet visible only to the wallet owner and site owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "balance": { "type": "integer" },
+        "totalPurchased": { "type": "integer" },
+        "totalGifted": { "type": "integer" },
+        "totalSpent": { "type": "integer" },
+        "lastTxId": { "type": "string", "maxLength": 128 },
+        "lastPackageId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "balance", "totalPurchased", "totalGifted", "totalSpent", "createdAt", "updatedAt"]
+    },
+    "HoCoinTransaction": {
+      "title": "HoCoinTransaction",
+      "description": "Ledger of HóCoin purchases, gifts, adjustments, and refunds.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userDisplayName": { "type": "string", "maxLength": 60 },
+        "type": { "type": "string", "enum": ["purchase", "admin_add", "admin_deduct", "gift", "refund", "live_gift_sent", "live_gift_received"] },
+        "coinsDelta": { "type": "integer" },
+        "amountHuf": { "type": "integer" },
+        "packageId": { "type": "string", "maxLength": 128 },
+        "packageName": { "type": "string", "maxLength": 60 },
+        "streamId": { "type": "string", "maxLength": 128 },
+        "giftId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["completed", "refunded"] },
+        "note": { "type": "string", "maxLength": 300 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "refundedByTxId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "coinsDelta", "amountHuf", "status", "actorUid", "createdAt"]
+    },
+    "HoCoinAuditLog": {
+      "title": "HoCoinAuditLog",
+      "description": "Immutable owner-only audit trail for all HóCoin system modifications.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "enum": ["package_create", "package_update", "package_delete", "coins_add", "coins_deduct", "gift_send", "refund", "system_toggle", "seed"] },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "targetName": { "type": "string", "maxLength": 80 },
+        "coinsDelta": { "type": "integer" },
+        "details": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "coinsDelta", "details", "createdAt"]
+    },
+    "HoKozlemeny": {
+      "title": "HoKozlemeny",
+      "description": "Owner-managed official HóTikTok announcement with draft, scheduled, and published states.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["unnepi_uzenet", "uj_funkcio", "karbantartas", "esemeny", "fontos_tajekoztatas"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 3, "maxLength": 4000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "published"] },
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "notificationId": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorEmail": { "type": "string", "maxLength": 160 },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "body", "status", "authorUid", "authorEmail", "authorName", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Two-way customer support ticket between a user and the website owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "userDisplayName": { "type": "string", "maxLength": 50 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userAvatar": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["altalanos", "fiok", "video", "hocoin", "hiba", "egyeb"] },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "lastMessageText": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "lastMessageSenderRole": { "type": "string", "enum": ["user", "owner"] },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadForOwner": { "type": "integer" },
+        "unreadForUser": { "type": "integer" },
+        "messagesCount": { "type": "integer" },
+        "closedAt": { "type": "string", "format": "date-time" },
+        "closedByEmail": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "userDisplayName", "category", "subject", "status", "lastMessageText", "lastMessageSenderRole", "lastMessageAt", "unreadForOwner", "unreadForUser", "messagesCount", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Individual message in a two-way HóTámogatás ticket conversation.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderRole": { "type": "string", "enum": ["user", "owner"] },
+        "senderName": { "type": "string", "maxLength": 60 },
+        "senderAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "senderId", "senderRole", "senderName", "text", "createdAt"]
+    },
+    "OwnerDirectThread": {
+      "title": "OwnerDirectThread",
+      "description": "1-on-1 direct message conversation between a HóTikTok user and the website owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "userDisplayName": { "type": "string", "maxLength": 50 },
+        "userAvatar": { "type": "string", "maxLength": 500 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "lastMessageText": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "lastMessageSenderRole": { "type": "string", "enum": ["user", "owner"] },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadForOwner": { "type": "integer" },
+        "unreadForUser": { "type": "integer" },
+        "messagesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "userDisplayName", "lastMessageText", "lastMessageSenderRole", "lastMessageAt", "unreadForOwner", "unreadForUser", "messagesCount", "createdAt", "updatedAt"]
+    },
+    "OwnerDirectMessage": {
+      "title": "OwnerDirectMessage",
+      "description": "Individual message inside a direct user-to-owner conversation.",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderRole": { "type": "string", "enum": ["user", "owner"] },
+        "senderName": { "type": "string", "maxLength": 60 },
+        "senderAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "isReadByOwner": { "type": "boolean" },
+        "isReadByUser": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadId", "senderId", "senderRole", "senderName", "text", "isReadByOwner", "isReadByUser", "createdAt"]
+    },
+    "SystemControl": {
+      "title": "SystemControl",
+      "description": "Global HóRendszerközpont settings controlled exclusively by the website owner (maintenance mode, website status, countdown, feature pauses, incident alerts).",
+      "type": "object",
+      "properties": {
+        "statusCode": { "type": "string", "enum": ["operational", "maintenance", "partial_outage"] },
+        "statusLabel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "statusDescription": { "type": "string", "maxLength": 300 },
+        "maintenanceEnabled": { "type": "boolean" },
+        "maintenanceTitle": { "type": "string", "maxLength": 120 },
+        "maintenanceMessage": { "type": "string", "maxLength": 600 },
+        "countdownEnabled": { "type": "boolean" },
+        "countdownTitle": { "type": "string", "maxLength": 120 },
+        "countdownTargetIso": { "type": "string", "maxLength": 40 },
+        "videoUploadPaused": { "type": "boolean" },
+        "messagingPaused": { "type": "boolean" },
+        "commentsPaused": { "type": "boolean" },
+        "pauseNotice": { "type": "string", "maxLength": 300 },
+        "incidentActive": { "type": "boolean" },
+        "incidentSeverity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "incidentTitle": { "type": "string", "maxLength": 120 },
+        "incidentMessage": { "type": "string", "maxLength": 600 },
+        "updatedByEmail": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "statusCode",
+        "statusLabel",
+        "maintenanceEnabled",
+        "maintenanceTitle",
+        "maintenanceMessage",
+        "countdownEnabled",
+        "countdownTitle",
+        "countdownTargetIso",
+        "videoUploadPaused",
+        "messagingPaused",
+        "commentsPaused",
+        "pauseNotice",
+        "incidentActive",
+        "incidentSeverity",
+        "incidentTitle",
+        "incidentMessage",
+        "updatedAt"
+      ]
+    },
+    "HoEloSetting": {
+      "title": "HoEloSetting",
+      "description": "Global HóÉlő live streaming settings controlled by website owner.",
+      "type": "object",
+      "properties": {
+        "isLiveEnabled": { "type": "boolean" },
+        "requireAdminApprovalToStream": { "type": "boolean" },
+        "disabledMessage": { "type": "string", "maxLength": 300 },
+        "updatedByEmail": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["isLiveEnabled", "requireAdminApprovalToStream", "updatedAt"]
+    },
+    "LiveStreamPermission": {
+      "title": "LiveStreamPermission",
+      "description": "Per-user HóÉlő streaming eligibility and minor safety declaration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "canGoLive": { "type": "boolean" },
+        "ageConfirmed18Plus": { "type": "boolean" },
+        "isMinorRestricted": { "type": "boolean" },
+        "minorSafetyAckAt": { "type": "string", "format": "date-time" },
+        "revokedReason": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "displayName", "canGoLive", "ageConfirmed18Plus", "isMinorRestricted", "updatedAt"]
+    },
+    "LiveStream": {
+      "title": "LiveStream",
+      "description": "Real-time HóÉlő video broadcast session.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostUsername": { "type": "string", "maxLength": 40 },
+        "hostDisplayName": { "type": "string", "maxLength": 50 },
+        "hostAvatar": { "type": "string", "maxLength": 500 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["live", "ended", "stopped_by_admin"] },
+        "familySafe": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "viewersCount": { "type": "integer" },
+        "peakViewersCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "giftsCount": { "type": "integer" },
+        "giftsCoinTotal": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "reportsCount": { "type": "integer" },
+        "moderatorIds": { "type": "array" },
+        "stopReason": { "type": "string", "maxLength": 300 },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostUsername", "hostDisplayName", "title", "category", "coverUrl", "status", "familySafe", "isFeatured", "viewersCount", "peakViewersCount", "likesCount", "commentsCount", "giftsCount", "giftsCoinTotal", "sharesCount", "reportsCount", "moderatorIds", "startedAt", "updatedAt"]
+    },
+    "LiveComment": {
+      "title": "LiveComment",
+      "description": "Real-time chat comment inside a HóÉlő broadcast.",
+      "type": "object",
+      "properties": {
+        "streamId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "maxLength": 40 },
+        "authorDisplayName": { "type": "string", "maxLength": 50 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "isHost": { "type": "boolean" },
+        "isModerator": { "type": "boolean" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "isHidden": { "type": "boolean" },
+        "isPinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["streamId", "authorId", "authorUsername", "authorDisplayName", "isHost", "isModerator", "text", "isHidden", "isPinned", "createdAt"]
+    },
+    "LiveGift": {
+      "title": "LiveGift",
+      "description": "Virtual HóCoin gift sent during a live broadcast.",
+      "type": "object",
+      "properties": {
+        "streamId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUsername": { "type": "string", "maxLength": 40 },
+        "senderDisplayName": { "type": "string", "maxLength": 50 },
+        "senderAvatar": { "type": "string", "maxLength": 500 },
+        "giftKey": { "type": "string", "maxLength": 40 },
+        "giftName": { "type": "string", "maxLength": 60 },
+        "giftEmoji": { "type": "string", "maxLength": 16 },
+        "coinCost": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["streamId", "senderId", "senderUsername", "senderDisplayName", "giftKey", "giftName", "giftEmoji", "coinCost", "createdAt"]
+    },
+    "LiveModerator": {
+      "title": "LiveModerator",
+      "description": "Moderator appointed by the live broadcast host.",
+      "type": "object",
+      "properties": {
+        "streamId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["streamId", "uid", "username", "displayName", "addedBy", "createdAt"]
+    },
+    "LiveBan": {
+      "title": "LiveBan",
+      "description": "Viewer banned from commenting/joining a specific live stream.",
+      "type": "object",
+      "properties": {
+        "streamId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "reason": { "type": "string", "maxLength": 200 },
+        "bannedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["streamId", "uid", "username", "bannedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user data and rules acceptance records."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public creator profiles without PII."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin role membership documents."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/Video" },
+      "description": "Published Hungarian holiday videos."
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoComment" },
+      "description": "Comments nested under each video."
+    },
+    "/videoLikes/{likeId}": {
+      "schema": { "$ref": "#/entities/VideoLike" },
+      "description": "Video like markers keyed by videoId_userId."
+    },
+    "/videoFavorites/{favId}": {
+      "schema": { "$ref": "#/entities/VideoFavorite" },
+      "description": "Video favorite markers keyed by videoId_userId."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "User follow relationships keyed by followerId_followingId."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Managed Hungarian video categories."
+    },
+    "/ranks/{rankId}": {
+      "schema": { "$ref": "#/entities/Rank" },
+      "description": "Managed community ranks and point thresholds."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/Challenge" },
+      "description": "Managed Christmas challenges."
+    },
+    "/challengeCompletions/{completionId}": {
+      "schema": { "$ref": "#/entities/ChallengeCompletion" },
+      "description": "Challenge completions keyed by challengeId_userId."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation reports submitted by users."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications and admin announcements."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSetting" },
+      "description": "Editable community rules (szabalyzat) and settings."
+    },
+    "/presence/{userId}": {
+      "schema": { "$ref": "#/entities/UserPresence" },
+      "description": "Real-time user online presence."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/Group" },
+      "description": "Group chat metadata."
+    },
+    "/groups/{groupId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Group chat member records and read watermarks."
+    },
+    "/groups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Group chat messages and media attachments."
+    },
+    "/groups/{groupId}/reactions/{reactionId}": {
+      "schema": { "$ref": "#/entities/MessageReaction" },
+      "description": "Emoji reactions on group messages."
+    },
+    "/groupMemberships/{membershipId}": {
+      "schema": { "$ref": "#/entities/GroupMembership" },
+      "description": "User-scoped group conversation cards and invites."
+    },
+    "/hocoinSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/HoCoinSetting" },
+      "description": "Global HóCoin system state controlled exclusively by site owner."
+    },
+    "/hocoinPackages/{packageId}": {
+      "schema": { "$ref": "#/entities/HoCoinPackage" },
+      "description": "HóCoin store packages managed exclusively by site owner."
+    },
+    "/hocoinWallets/{userId}": {
+      "schema": { "$ref": "#/entities/HoCoinWallet" },
+      "description": "User HóCoin wallets isolated per user and accessible to site owner."
+    },
+    "/hocoinTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/HoCoinTransaction" },
+      "description": "HóCoin transaction records visible to user (own) and site owner (all)."
+    },
+    "/hocoinAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/HoCoinAuditLog" },
+      "description": "Immutable audit log for all HóCoin owner modifications."
+    },
+    "/hokozlemenyek/{announcementId}": {
+      "schema": { "$ref": "#/entities/HoKozlemeny" },
+      "description": "Official owner-managed HóKözlemény announcements (drafts, scheduled, published)."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "HóTámogatás support tickets isolated per ticket creator and accessible to site owner."
+    },
+    "/supportTickets/{ticketId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Two-way conversation messages inside a HóTámogatás ticket."
+    },
+    "/ownerDirectThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/OwnerDirectThread" },
+      "description": "Direct 1-on-1 message threads between individual users and the website owner."
+    },
+    "/ownerDirectThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/OwnerDirectMessage" },
+      "description": "Real-time direct messages inside a user-to-owner thread."
+    },
+    "/systemControl/{controlId}": {
+      "schema": { "$ref": "#/entities/SystemControl" },
+      "description": "Global HóRendszerközpont control state managed exclusively by the website owner."
+    },
+    "/liveSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/HoEloSetting" },
+      "description": "Global HóÉlő live streaming rules and toggle."
+    },
+    "/livePermissions/{userId}": {
+      "schema": { "$ref": "#/entities/LiveStreamPermission" },
+      "description": "User HóÉlő eligibility and 18+ minor safety confirmation."
+    },
+    "/liveStreams/{streamId}": {
+      "schema": { "$ref": "#/entities/LiveStream" },
+      "description": "Live video broadcast sessions."
+    },
+    "/liveStreams/{streamId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/LiveComment" },
+      "description": "Real-time live broadcast chat comments."
+    },
+    "/liveStreams/{streamId}/gifts/{giftId}": {
+      "schema": { "$ref": "#/entities/LiveGift" },
+      "description": "Real-time HóCoin virtual gifts sent during a broadcast."
+    },
+    "/liveStreams/{streamId}/moderators/{modUid}": {
+      "schema": { "$ref": "#/entities/LiveModerator" },
+      "description": "Stream-specific moderators managed by the host."
+    },
+    "/liveStreams/{streamId}/bans/{bannedUid}": {
+      "schema": { "$ref": "#/entities/LiveBan" },
+      "description": "Viewer bans within a specific live stream."
+    }
+  }
+}

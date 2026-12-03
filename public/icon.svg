@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#0f3469" />
+      <stop offset="100%" stop-color="#031024" />
+    </radialGradient>
+    <linearGradient id="ice" x1="120" y1="80" x2="392" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="50%" stop-color="#7dd3fc" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <g stroke="url(#ice)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="256" y1="76" x2="256" y2="436" />
+    <line x1="100" y1="166" x2="412" y2="346" />
+    <line x1="412" y1="166" x2="100" y2="346" />
+    <polyline points="214,124 256,164 298,124" />
+    <polyline points="214,388 256,348 298,388" />
+    <polyline points="122,226 176,210 164,154" />
+    <polyline points="390,286 336,302 348,358" />
+    <polyline points="348,154 336,210 390,226" />
+    <polyline points="164,358 176,302 122,286" />
+  </g>
+  <polygon points="256,210 296,233 296,279 256,302 216,279 216,233" fill="#38bdf8" stroke="#f8fafc" stroke-width="10" />
+</svg>
